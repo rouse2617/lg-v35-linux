@@ -1,0 +1,21 @@
+[Unit]
+Description=V35 USB local display and hardware diagnostics
+After=network.target v35-lab.service v35-buffyboard.service
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=/opt/v35-body
+ExecStart=/usr/sbin/python3 -B body.py
+ExecStopPost=-/usr/bin/unlink /run/v35-lab/body.json
+RuntimeDirectory=v35-body
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/run
+CapabilityBoundingSet=CAP_SYS_TTY_CONFIG
+RestrictAddressFamilies=AF_INET AF_UNIX
+LimitCORE=0
+[Install]
+WantedBy=multi-user.target

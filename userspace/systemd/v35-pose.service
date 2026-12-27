@@ -1,0 +1,19 @@
+[Unit]
+Description=V35 IMU fusion and USB attitude viewer
+After=network.target hexagonrpcd-sdsp.service
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=/opt/v35-pose
+ExecStart=/usr/sbin/python3 -B server.py
+Restart=always
+RestartSec=3
+User=user
+AmbientCapabilities=CAP_SYS_NICE
+CapabilityBoundingSet=CAP_SYS_NICE
+LimitMEMLOCK=16M
+LimitRTTIME=1000000
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+[Install]
+WantedBy=multi-user.target

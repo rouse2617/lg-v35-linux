@@ -1,0 +1,25 @@
+[Unit]
+Description=V35 local radio tests over USB (no cellular data)
+After=network.target v35-lab.service
+Wants=v35-lab.service
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=/opt/v35-radio
+ExecStart=/usr/sbin/python3 -B v35radio.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=35
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/run/v35-lab
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_BLUETOOTH AF_NETLINK AF_QIPCRTR
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=V35 local OLED trajectory and map display (on demand)
+After=local-fs.target v35-buffyboard.service
+StartLimitIntervalSec=0
+[Service]
+Type=notify
+NotifyAccess=main
+RuntimeDirectory=v35-map-display
+RuntimeDirectoryMode=0700
+WorkingDirectory=/opt/v35-body
+ExecStart=/opt/v35-body/map-display --show
+ExecStopPost=/opt/v35-body/map-display --restore
+TimeoutStartSec=8s
+TimeoutStopSec=4s
+KillSignal=SIGTERM
+Restart=no
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=CAP_SYS_TTY_CONFIG
+RestrictAddressFamilies=AF_INET AF_UNIX
+LimitCORE=0

@@ -1,0 +1,20 @@
+[Unit]
+Description=LG V35 physical sensors and USB dashboard
+After=network.target v35-pose.service v35-cam.service
+Wants=v35-pose.service v35-cam.service
+StartLimitIntervalSec=0
+[Service]
+WorkingDirectory=/opt/v35-lab
+ExecStart=/usr/sbin/python3 -B hub.py
+RuntimeDirectory=v35-lab
+Restart=always
+RestartSec=4
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/i2c-16 rw
+[Install]
+WantedBy=multi-user.target

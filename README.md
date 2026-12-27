@@ -25,7 +25,17 @@ lg-v35-linux/
     ├── systemd/
     │   ├── v35-cam.service
     │   ├── v35-buffyboard.service
+    │   ├── v35-pose.service
+    │   ├── v35-space.service
     │   └── hexagonrpcd-sdsp.service
+    ├── opt/                            # On-device Python/Web services (sources only)
+    │   ├── v35-pose/                   # IMU fusion & 3D attitude viewer (:8081)
+    │   ├── v35-lab/                    # Physical sensors & SSC dashboard (:8082)
+    │   ├── v35-space/                  # Visual-inertial stereo mapping (:8083)
+    │   ├── v35-body/                   # Peripheral discovery & telemetry
+    │   ├── v35-compute/                # Adreno / Vulkan compute pipeline
+    │   ├── v35-radio/                  # Local radio (BT/NFC/GPS/LTE) tests
+    │   └── v35-tristart/               # Tri-camera switcher scripts
     └── config/
         ├── modules-load-judyp.conf
         ├── wifi-no-rand-mac.conf
@@ -46,7 +56,7 @@ lg-v35-linux/
 | GPU & Video Codec | Working | Adreno 630 GPU + Venus hardware codec |
 | Battery / Charging | Working | Standard `power_supply` reporting |
 | Touchscreen (`stmfts`) | Experimental | `reset-gpios` + 80 Hz polling fallback (`gpio31` IRQ does not fire); paired with `buffyboard` |
-| Sensors (`SLPI`) | Experimental | `slpi.mbn` + `hexagonrpcd-sdsp.service` + `libssc` / `iio-sensor-proxy` |
+| Sensors (`SLPI` / IMU) | Working | `slpi.mbn` + `hexagonrpcd-sdsp` + `v35-pose` (~1005 Hz raw IMU, ~63 Hz SSE, ~3.9 ms lag, `mag` 50 Hz) |
 
 ## Key Fixes & Custom Work
 

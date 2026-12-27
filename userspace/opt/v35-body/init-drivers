@@ -1,0 +1,39 @@
+#!/bin/sh
+# Only for the exact board and build from which the private SLIM header was extracted.
+set -eu
+cd /opt/v35-body
+tr '\000' '\n' </proc/device-tree/compatible | grep -qx 'lg,judyp' || exit 0
+test "$(uname -r)" = 7.1.0-rc1-sdm845 || exit 0
+test "$(uname -v)" = '#5 SMP PREEMPT Tue Dec 22 15:22:04 UTC 2026' || exit 0
+sha256sum -c installed.sha256 >/dev/null || exit 1
+# Only supply missing routing before the audio card registers. Never force an
+# unbind on boot or while userspace may be playing/capturing audio.
+if [ ! -e /proc/device-tree/sound/audio-routing ] &&
+   [ ! -e /proc/device-tree/sound/qcom,audio-routing ] &&
+   [ ! -e /dev/snd/controlC0 ] && [ ! -L /sys/bus/platform/devices/sound/driver ]; then
+ insmod ./v35mics.ko || echo 'Audio routing already present or unavailable'
+fi
+if [ ! -e /dev/i2c-12 ] && [ ! -d /sys/module/v35periph ]; then
+ insmod ./v35periph.ko || echo 'SE12 controller already active or unavailable'
+fi
+codec=/sys/bus/slimbus/devices/217:250:1:0
+test ! -d "$codec" || exit 0
+driver="$(modinfo -F filename slim_qcom_ngd_ctrl)" || exit 0
+test "$(sha256sum "$driver" | cut -d ' ' -f1)" = ae768d121f8a52e028d904e8f842ec2a857c60ff3ffe487abcc87157166132f3 || exit 0
+i=0
+while [ "$i" -lt 6 ]; do
+ test ! -d "$codec" || exit 0
+ if [ -L /sys/bus/platform/devices/qcom,slim-ngd.1/driver ] &&
+    timeout 1 qrtr-lookup | grep -Eq '^[[:space:]]*769[[:space:]]+1[[:space:]]+0[[:space:]]+5[[:space:]]'; then
+   # Allow normal async initialisation to win. The module also checks queue
+   # state and QMI completion under the driver's lock.
+   sleep 1
+   test ! -d "$codec" || exit 0
+   test ! -d /sys/module/v35slim || exit 0
+   insmod ./v35slim.ko activate=1 || echo 'SLIMbus controller not eligible for startup retry'
+   exit 0
+ fi
+ i=$((i+1))
+ sleep 0.7
+done
+echo 'SLIMbus not yet available, skipped startup retry'

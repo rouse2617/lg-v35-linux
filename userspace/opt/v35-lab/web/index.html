@@ -1,0 +1,15 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>V35 · 传感实验室</title><link rel=icon href="data:,"><link rel=stylesheet href="/style.css">
+<header><strong><i></i>V35 <small> / </small>传感实验室</strong><span id=link>连接中</span><span id=power></span></header>
+<nav id=tabs><button data-tab=sensors class=on>感知</button><button data-tab=vision>视觉</button><a href="http://172.16.42.1:8081/">六轴仪 ↗</a><a href="/room-demo.html" rel="noopener" target="_blank">合成回放 ↗</a><a href="/results.html" rel="noopener" target="_blank">实测记录 ↗</a></nav>
+<main id=sensors>
+<div class="card tall"><div class=row><h2>空间姿态</h2><div><button id=mode class=on>九轴</button><button id=view>俯视</button><button id=zero>航向归零</button></div></div>
+<div id=stage></div><div class=stats id=angles></div><p id=rate></p></div>
+<div class="card"><div class=row><h2>激光测距</h2><small>VL53L0X · ToF</small></div>
+<div class=number id=mm>—</div><canvas id=ray width=720 height=182></canvas><p id=rangeNote>单点距离 · 手机背面</p></div>
+<div class=card><div class=row><h2>气压高度</h2><button id=ref>设为零点</button></div><div id=alt class=number>—</div><canvas width=720 height=182 id=baro></canvas><p id=pressure></p></div>
+<div class=card><div class=row><h2>磁场罗盘</h2><small>AKM</small></div><div class=row><canvas id=dial width=360 height=360></canvas><div><div class=number id=deg>—</div><p id=field></p></div></div><p id=quality></p></div>
+<div class=card><div class=row><h2>环境感知</h2><small>光照 / 接近</small></div><div class=number id=lux>—</div><canvas width=720 height=182 id=sun></canvas><p id=near></p></div>
+<div class=card><div class=row><h2>实时性</h2><small>六轴 · 1 kHz</small></div><div class=number id=latency>—</div><canvas width=720 height=182 id=delay></canvas><p id=lag></p></div></main>
+<main id=vision hidden><div class="card wide"><div class=row><h2>三路实景</h2><a href="http://172.16.42.1:8080/">相机控制 ↗</a></div><div class=trio><div><img id=rear alt=后置><p id=rearInfo></p></div><div><img id=wide alt=超广角><p id=wideInfo></p></div><div><img id=front alt=前置><p id=frontInfo></p></div></div><p>主摄与超广角使用独立读出，画面时间差由两路 V4L2 时间戳估计。</p></div></main>
+<main hidden id=compute></main><main hidden id=body></main><main hidden id=radio></main><main hidden id=space></main><footer>LG V35　·　USB 本地连接　 /　 测距与航向仅供实验，未做安全标定。</footer>
+<script type=module src="/ui.js"></script></html>

@@ -1,0 +1,28 @@
+[Unit]
+Description=V35 Adreno USB image pipeline
+After=network.target v35-cam.service
+StartLimitIntervalSec=0
+[Service]
+Type=simple
+User=user
+SupplementaryGroups=render
+RuntimeDirectory=v35-compute
+WorkingDirectory=/opt/v35-compute
+ExecStart=/usr/sbin/python3 -B compute.py
+Restart=always
+RestartSec=5
+Environment=MESA_SHADER_CACHE_DISABLE=true
+Environment=LD_LIBRARY_PATH=/opt/v35-compute/runtime
+Environment=VK_DRIVER_FILES=/opt/v35-compute/runtime/turnip.json
+Environment=V35_NCNN_OPTS=nolight_fp32
+Environment=V35_NET_SIZE=320
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/dri/renderD128 rw
+Nice=5
+[Install]
+WantedBy=multi-user.target

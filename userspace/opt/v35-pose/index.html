@@ -1,0 +1,63 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>V35 · 姿态仪</title>
+<style>
+*{box-sizing:border-box}body{background:#080e16;color:#edf5ff;margin:auto;max-width:1500px;font:15px system-ui;padding:0 5vw;--mint:#58efcf}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:86px;border-bottom:1px solid #23313d}b{font-size:19px;letter-spacing:1px}em{font-style:normal;color:var(--mint)}small,label,footer,p{color:#9eafc3;font-size:13px}small{font:12px monospace;letter-spacing:1px}main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:4%;align-items:center;margin:3vh 0}section{height:clamp(480px,70vh,830px);position:relative;background:radial-gradient(ellipse,#142c39,transparent 70%)}#stage{position:absolute;inset:0;touch-action:none}nav{position:absolute;bottom:0;width:100%;justify-content:center}button,a{background:#111e2b;color:#cee0f2;border:1px solid #304050;padding:10px 16px;border-radius:9px;cursor:pointer;text-decoration:none;font:inherit}button:hover,a:hover{border-color:#58efcf}button.on{background:var(--mint);color:#05241e}aside{padding:0 5px}h1{font-size:26px;margin:6px 0 12px}.axis{border-top:1px solid #28343f;padding:16px 0}.axis strong{font:500 32px ui-monospace,monospace;letter-spacing:-2px}.axis canvas{width:100%;height:44px;display:block;margin-top:5px}p{line-height:1.7}footer{border-top:1px solid #23313d;padding:20px 0;flex-wrap:wrap}footer span{color:#eaf4ff;font:16px monospace}#state{font-size:14px}#badge{position:absolute;top:10px;pointer-events:none}#badge span{font:24px monospace}#mark{display:inline-block;border:2px solid var(--mint);width:19px;height:19px;transform:rotate(45deg);margin-right:14px;border-radius:5px;box-shadow:inset 0 0 0 4px #080e16,inset 0 0 0 6px var(--mint)}
+@media(max-width:800px){main{display:block}section{height:52vh;min-height:360px}header{height:64px}aside{margin-top:24px}#axes{display:flex;gap:12px}.axis{width:31%}.axis strong{font-size:22px}.axis .row{display:block}.axis small,header small{display:none}h1{font-size:20px}button{padding:9px 12px}footer{justify-content:start}#badge span{font-size:16px}}
+</style>
+<header><b><i id=mark></i>V35　姿态仪　<small>IMU / 01</small></b><em id=state role=status>正在连接…</em></header>
+<main><section><div id=stage></div><div id=badge><small>六轴融合</small><br><span id=hz>—</span> Hz</div>
+<nav><button id=view>俯视</button><button id=zero class=on>航向归零</button><button id=pause>暂停</button></nav></section>
+<aside><small>LG V35　 /　 6-DOF</small><h1>实时姿态</h1><p id=hint>静放 2 秒校准，然后拿起手机转动。</p><div id=axes></div>
+<p>曲线显示最近 8 秒。航向以启动或归零时的方向为准，随时间会漂移。</p></aside></main>
+<footer><div>融合延迟 P99　<span id=lag>—</span> ms</div><div>到达抖动　<span id=jit>—</span> ms</div><div>采样间断　<span id=gaps>—</span> 次</div><a href="http://172.16.42.1:8080/">双摄预览 ↗</a></footer>
+<script type=module>
+import * as T from './three.js'
+const $=s=>document.getElementById(s),stage=$('stage'),scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,100)
+const render=new T.WebGLRenderer({alpha:true,antialias:true});stage.append(render.domElement);render.setPixelRatio(Math.min(devicePixelRatio,2))
+cam.up.set(0,0,1)
+let top=false
+function resize(){let w=stage.clientWidth,h=stage.clientHeight;render.setSize(w,h);cam.aspect=w/h;cam.position.set(...(top?[0,-.001,1]:[.37,-.79,.81])).normalize().multiplyScalar(14.8/Math.min(1,cam.aspect));cam.lookAt(0,0,-.27);cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage)
+$('view').onclick=()=>{top=!top;$('view').textContent=top?'立体':'俯视';resize()}
+scene.add(new T.HemisphereLight(0xe2f6ff,0x526993,2.1));let light=new T.DirectionalLight(0xffffff,3);light.position.set(-4,-5,7);scene.add(light)
+const phone=new T.Group();scene.add(phone)
+function plate(parent,w,h,r,z,d,color,mat){
+ let s=new T.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b)
+ let geo=d?new T.ExtrudeGeometry(s,{depth:d,bevelSize:.027,bevelThickness:.026,bevelSegments:4}):new T.ShapeGeometry(s)
+ if(mat){let p=geo.attributes.position,u=geo.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5)}
+ let m=new T.Mesh(geo,mat||new T.MeshStandardMaterial({color,metalness:.42,roughness:.32}));parent.add(m);m.position.z=z;return m}
+plate(phone,2.88,5.92,.37,-.124,.248,0xa1b7c9);plate(phone,2.82,5.86,.35,.14,.025,0x080c12)
+let cv=document.createElement('canvas');cv.width=540;cv.height=1080;let c=cv.getContext('2d'),gr=c.createLinearGradient(0,0,300,1080);gr.addColorStop(0,'#16ecd1');gr.addColorStop(.52,'#086780');gr.addColorStop(1,'#0b1836');c.fillStyle=gr;c.fillRect(0,0,540,1080)
+for(let i=0;i<88;i++){c.beginPath();for(let x=0;x<545;x+=3)c.lineTo(x,420+i*9+115*Math.sin(x*.007+i*.037)+50*Math.cos(x*.012-i*.05));c.strokeStyle='rgba(125,255,244,.55)';c.lineWidth=2;c.stroke()}
+c.fillStyle='white';c.beginPath();c.moveTo(270,72);c.lineTo(351,244);c.lineTo(270,204);c.lineTo(189,244);c.fill();c.textAlign='center';c.font='bold 82px system-ui';c.fillText('V35',270,876);c.font='26px monospace';c.fillText('M O T I O N',270,927);c.fillRect(190,1040,160,8)
+let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
+plate(phone,2.68,5.37,.25,.194,0,0,new T.MeshBasicMaterial({map:tex}))
+plate(phone,.54,.045,.02,.198,0,0x637686).position.y=2.8
+let back=plate(phone,2.82,5.86,.35,-.187,.015,0x315068)
+plate(phone,1.33,.48,.22,-.26,.05,0x10151c).position.y=2.2
+for(let x of [-.34,.34])plate(phone,.33,.33,.165,-.30,.025,0x20516a).position.set(x,2.2,-.30)
+plate(phone,.52,.52,.26,-.229,.01,0x183748).position.y=1.39
+for(let y of [.52,1.34])plate(phone,.075,.54,.035,-.05,.1,0x708799).position.set(-1.47,y,-.05)
+function line(points,color,opacity){let o=new T.Line(new T.BufferGeometry().setFromPoints(points.map(p=>new T.Vector3(...p))),new T.LineBasicMaterial({color,transparent:true,opacity}));scene.add(o)}
+for(let r of [1.8,2.9,3.68,4.1])line(Array.from({length:181},(_,i)=>[r*Math.cos(i*Math.PI/90),r*Math.sin(i*Math.PI/90),-.72]),0x78bdda,.32)
+for(let i=0;i<120;i++){let t=i*Math.PI/60;line([3.73,i%5?3.81:4].map(r=>[r*Math.sin(t),r*Math.cos(t),-.72]),i%30?0x88bddd:0x54ffdc,i%5?.42:1)}
+for(let i=0;i<4;i++){let t=i*Math.PI/2;line([0,3.68].map(r=>[r*Math.sin(t),r*Math.cos(t),-.72]),0x7eacc9,.32)}
+let colors=['#58efcf','#7db5ff','#ffbc71'],history=[]
+$('axes').innerHTML=['俯仰','横滚','相对航向'].map((n,i)=>'<div class=axis><div class=row><div style="color:'+colors[i]+'">'+n+'　<small>'+['PITCH','ROLL','YAW'][i]+'</small></div><strong id=v'+i+'>—</strong></div><canvas width=600 height=88 id=c'+i+'></canvas></div>').join('')
+let last=0,paused=false,zero=0,raw=new T.Quaternion(),q=raw.clone(),e=new T.Euler(),z=new T.Vector3(0,0,1),data,stamp=0
+$('zero').onclick=()=>{zero=new T.Euler().setFromQuaternion(raw,'ZYX').z;history=[]}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'继续':'暂停';if(!paused)history=[]}
+let stream=new EventSource('/live')
+stream.onmessage=({data:s})=>{if(paused)return;data=JSON.parse(s);last=performance.now();raw.fromArray(data).normalize();q.setFromAxisAngle(z,-zero).multiply(raw);e.setFromQuaternion(q,'ZYX');history.push([last,...[e.x,e.y,e.z].map(x=>x*180/Math.PI)])}
+function draw(t){requestAnimationFrame(draw);if(!paused)phone.quaternion.copy(q);render.render(scene,cam)
+ if(t-stamp<60)return;stamp=t
+ let ok=data&&t-last<600;$('state').textContent=paused?'Ⅱ 已暂停':ok?'● 实时连接':'等待手机数据';$('state').style.color=ok&&!paused?colors[0]:colors[2]
+ if(paused)return
+ if(!ok){for(let k of ['hz','lag','jit','gaps','v0','v1','v2'])$(k).textContent='—';return}
+ $('hint').textContent=data[10]?'零偏已校准 · 白色箭头指向手机顶部':'请静放约 2 秒，等待零偏校准'
+ ;['hz','lag','jit','gaps'].forEach((k,i)=>$(k).textContent=data[[4,6,8,9][i]].toFixed([0,2,3,0][i]))
+ while(history.length&&history[0][0]<t-8000)history.shift()
+ if(!history.length)return
+ colors.forEach((color,i)=>{let v=history.at(-1)[i+1];$('v'+i).textContent=v.toFixed(1)+'°'
+ let ctx=$('c'+i).getContext('2d');ctx.clearRect(0,0,600,88);ctx.fillStyle='#273848';ctx.fillRect(0,44,600,2);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();let prev=0;for(let a of history){let y=a[i+1];ctx[Math.abs(y-prev)>180?'moveTo':'lineTo'](600-(t-a[0])*.075,44-y*(i==1?.46:.23));prev=y}ctx.stroke()})}
+resize();requestAnimationFrame(draw)
+</script></html>

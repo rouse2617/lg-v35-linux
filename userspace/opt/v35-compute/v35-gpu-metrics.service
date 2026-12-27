@@ -1,0 +1,18 @@
+[Unit]
+Description=V35 CAMSS, GPU and remoteproc counter sampler
+After=v35-lab.service v35-compute.service
+[Service]
+Type=simple
+WorkingDirectory=/opt/v35-compute
+ExecStart=/usr/sbin/python3 -B monitor.py
+Restart=on-failure
+RestartSec=5
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_QIPCRTR AF_UNIX
+ReadWritePaths=-/run/v35-lab
+[Install]
+WantedBy=multi-user.target

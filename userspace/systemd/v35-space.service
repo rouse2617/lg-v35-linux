@@ -1,0 +1,21 @@
+[Unit]
+Description=V35 on-device visual inertial stereo mapping
+After=v35-pose.service v35-cam.service v35-lab.service
+Wants=v35-pose.service v35-cam.service v35-lab.service
+[Service]
+Type=simple
+WorkingDirectory=/opt/v35-space
+Environment=LD_LIBRARY_PATH=/opt/v35-space/lib
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=OMP_NUM_THREADS=1
+ExecStart=/usr/sbin/python3 -B app.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=true
+MemoryMax=512M
+Nice=4
+[Install]
+WantedBy=multi-user.target
