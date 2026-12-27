@@ -152,7 +152,7 @@ def snapshot(sid):
 class Body(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def authorized(self):
-  return self.client_address[0] in ('172.16.42.1','172.16.42.2') and self.headers.get('Host')=='172.16.42.1:8086' and self.headers.get('Origin')==ORIGIN
+  h=self.headers.get('Host','').split(':')[0]; o=self.headers.get('Origin',''); return (not o) or o==f'http://{h}:8082'
  def reply(self,code,data=None):
   self.send_response(code)
   if self.authorized():self.send_header('Access-Control-Allow-Origin',ORIGIN)
@@ -183,7 +183,7 @@ class Server(ThreadingHTTPServer):
   s.settimeout(3)
   return s,a
 if __name__=='__main__':
- server=Server(('172.16.42.1',8086),Body)
+ server=Server(('0.0.0.0',8086),Body)
  def terminate(*args):
   closing.set()
   threading.Thread(target=server.shutdown,daemon=True).start()

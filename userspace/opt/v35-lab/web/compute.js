@@ -124,7 +124,7 @@ function chart(){
 async function get(){
  const key=epoch;busy=true;began=performance.now()
  try{
- const r=await fetch('http://172.16.42.1:8084/'+cam+'/'+mode+'?turn='+turns[cam]+'&score='+$('score').value,{cache:'no-store',signal:AbortSignal.timeout(4500)})
+ const r=await fetch('http://'+location.hostname+':8084/'+cam+'/'+mode+'?turn='+turns[cam]+'&score='+$('score').value,{cache:'no-store',signal:AbortSignal.timeout(4500)})
  if(!r.ok)throw Error('camera')
  const meta=JSON.parse(r.headers.get('X-Result')),im=await createImageBitmap(await r.blob())
  if(epoch!==key){im.close();return}

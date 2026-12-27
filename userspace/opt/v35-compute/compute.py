@@ -60,7 +60,9 @@ def worker():
 class Web(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
  def do_GET(self):
-  if (self.headers.get('Host')!='172.16.42.1:8084' or self.headers.get('Origin')!='http://172.16.42.1:8082' or self.client_address[0]!='172.16.42.2'):
+  h=self.headers.get('Host','').split(':')[0]
+  o=self.headers.get('Origin','')
+  if o and o!=f'http://{h}:8082':
    return self.send_error(403)
   try:
    parts=urlsplit(self.path)
@@ -80,7 +82,7 @@ class Web(BaseHTTPRequestHandler):
   except (queue.Empty,queue.Full):return self.send_error(503)
   self.send_response(200)
   self.send_header('Cache-Control','no-store')
-  self.send_header('Access-Control-Allow-Origin','http://172.16.42.1:8082')
+  self.send_header('Access-Control-Allow-Origin',self.headers.get('Origin') or '*')
   self.send_header('Access-Control-Expose-Headers','X-Result')
   self.send_header('Content-Type','image/jpeg')
   self.send_header('Content-Length',str(len(img)))
@@ -90,7 +92,7 @@ class Web(BaseHTTPRequestHandler):
   except OSError:pass
 if __name__=='__main__':
  t=threading.Thread(target=worker,daemon=True);t.start()
- s=ThreadingHTTPServer(('172.16.42.1',8084),Web)
+ s=ThreadingHTTPServer(('0.0.0.0',8084),Web)
  s.timeout=1
  while t.is_alive():s.handle_request()
  sys.exit(1)

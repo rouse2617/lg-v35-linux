@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler,HTTPServer
 from pathlib import Path
 from time import monotonic as now
 import modem,contactless as c
-HOST='172.16.42.1'
+HOST='0.0.0.0'
 ORIGIN='http://'+HOST+':8082'
 PORT=8085
 OUT=Path('/run/v35-lab/radio.json')

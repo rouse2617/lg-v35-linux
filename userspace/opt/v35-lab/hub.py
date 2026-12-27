@@ -88,9 +88,6 @@ class Web(http.BaseHTTPRequestHandler):
     time.sleep(.025)
   except OSError:pass
 if __name__=='__main__':
- s=http.ThreadingHTTPServer(('127.0.0.1',8082),Web)
- def usb():
-  http.ThreadingHTTPServer(('172.16.42.1',8082),Web).serve_forever()
- job(usb)
+ s=http.ThreadingHTTPServer(('0.0.0.0',8082),Web)
  for f in [six,devices,sensors,laser]:job(f)
  s.serve_forever()

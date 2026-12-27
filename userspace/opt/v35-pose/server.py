@@ -29,7 +29,7 @@ class Web(h.BaseHTTPRequestHandler):
  def do_GET(self):
   feed=self.path=='/samples.bin'
   if feed:
-   if self.client_address[0]!='127.0.0.1' or self.server.server_address[0]!='127.0.0.1':
+   if self.client_address[0]!='127.0.0.1':
     return self.send_error(404)
    if self.headers.get('Host','').split(':')[0]!='127.0.0.1' or self.headers.get('Origin'):
     return self.send_error(403)
@@ -67,7 +67,7 @@ def serve(ip):
   except OSError:time.sleep(3)
 
 if __name__=='__main__':
- for ip in ('172.16.42.1','127.0.0.1'):
+ for ip in ('0.0.0.0',):
   threading.Thread(target=serve,args=(ip,),daemon=True).start()
  threading.Thread(target=read,daemon=True).start()
  while True:

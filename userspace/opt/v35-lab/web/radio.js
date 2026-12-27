@@ -135,7 +135,7 @@ let pending={}
 async function request(k,op){
  pending[k]=performance.now()+1400;txt('message','正在发送指令…')
  try{
-  let r=await fetch('http://172.16.42.1:8085/'+k+'/'+op,{method:'POST',headers:{'X-V35-Lab':'radio'},signal:AbortSignal.timeout(4000)})
+  let r=await fetch('http://'+location.hostname+':8085/'+k+'/'+op,{method:'POST',headers:{'X-V35-Lab':'radio'},signal:AbortSignal.timeout(4000)})
   if(!r.ok)throw Error()
   txt('message',op==='start'?'测试开始后会自动停止，也可随时手动停止。':'停止请求已发送。')
  }catch{txt('message','指令未送达，请检查 USB 连接后重试。')}
@@ -151,12 +151,12 @@ function render(){
  let g=v.gps||{},b=v.bt||{},n=v.nfc||{}
  for(let button of root.querySelectorAll('[data-start]')){
   let k=button.dataset.start,a=v[k]||{}
-  button.disabled=!ok||pending[k]>t||(!a.running&&k==='bt'&&(a.ready===false||!!a.initializing))||location.origin!=='http://172.16.42.1:8082'
+  button.disabled=!ok||pending[k]>t||(!a.running&&k==='bt'&&(a.ready===false||!!a.initializing))||false
   button.textContent=a.running?'停止测试':button.dataset.label
   button.classList.toggle('on',!!a.running||k==='gps')
   txt(k+'Time',a.running?'剩余 '+(a.remaining||0)+' 秒':a.finished?'已结束':'')
  }
  sky(g);cell(v.lte||{});ble(b,t);nfc(n,t);net(v,t)
- txt('radioState',!ok?'通信服务离线':location.origin==='http://172.16.42.1:8082'?'USB 本机服务 · 已连接':'只读 · 主动测试需连接 USB')
+ txt('radioState',!ok?'通信服务离线':'局域网服务 · 已连接')
 }
 window.addEventListener('v35tab',render);setInterval(render,200);render()

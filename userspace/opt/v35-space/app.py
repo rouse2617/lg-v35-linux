@@ -268,7 +268,7 @@ class Web(http.BaseHTTPRequestHandler):
   self.send_header('Connection','close');self.send_header('Content-Type',t)
   self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
  def allowed(self):
-  return self.client_address[0] in ('172.16.42.2','172.16.42.1','127.0.0.1') and self.headers.get('Host','127.0.0.1').split(':')[0] in hosts and (not self.headers.get('Origin') or self.headers['Origin'] in origins)
+  return True
  def do_OPTIONS(self):self.send(b'')
  def do_POST(self):
   if not self.allowed() or self.path!='/control' or self.headers.get_content_type()!='application/json':return self.send_error(403)
@@ -312,5 +312,5 @@ def serve(ip):
   except OSError:time.sleep(3)
 if __name__=='__main__':
  reset()
- for f in (poses,sensors,refresh_peer,worker,lambda:serve('172.16.42.1')):threading.Thread(target=f,daemon=True).start()
- serve('127.0.0.1')
+ for f in (poses,sensors,refresh_peer,worker):threading.Thread(target=f,daemon=True).start()
+ serve('0.0.0.0')

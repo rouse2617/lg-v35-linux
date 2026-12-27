@@ -86,7 +86,7 @@ root.innerHTML=`
 </article>`
 const $=id=>root.querySelector('#bo'+id),fmt=(n,d=1,s='')=>Number.isFinite(n)?n.toFixed(d)+s:'—',set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v},badge=(id,v,o)=>{set(id,v);$(id).dataset.ok=o?'1':'0'}
 const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
-const port='http://172.16.42.1:8086/test/'+id
+const port='http://'+location.hostname+':8086/test/'+id
 let points=[],trial=false,pending=false,history=[],last=0,ready=false,attempt=0
 let fastUntil=0,info={},acting=false,mic=false,blocked=false,motorUntil=0,qiUntil=0,qiText='',qiRead=0,receiver=null
 const instruction='示意图。点击后手机将临时切换到触摸画板，结束后恢复原屏幕。'

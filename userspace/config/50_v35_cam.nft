@@ -1,5 +1,5 @@
 table inet filter {
 	chain input {
-		tcp dport 8080 accept
+		ip saddr { 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport 8080-8086 accept comment "allow v35 web services on LAN"
 	}
 }

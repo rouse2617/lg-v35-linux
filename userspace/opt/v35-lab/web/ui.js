@@ -8,7 +8,7 @@ $('ref').onclick=()=>{p0=d.pressure?.[0];history=[]}
 function change(tab){
  document.querySelectorAll('main').forEach(x=>x.hidden=x.id!==tab)
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab))
- for(let k of ['front','rear','wide'])if(tab=='vision')$(k).src='http://172.16.42.1:8080/stream/'+k;else $(k).removeAttribute('src')
+ for(let k of ['front','rear','wide'])if(tab=='vision')$(k).src='http://'+location.hostname+':8080/stream/'+k;else $(k).removeAttribute('src')
  window.activeTab=tab;window.dispatchEvent(new Event('v35tab'))
 }
 $('tabs').onclick=e=>{if(e.target.dataset.tab){location.hash=e.target.dataset.tab;change(e.target.dataset.tab)}}
