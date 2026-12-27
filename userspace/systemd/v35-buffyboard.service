@@ -1,0 +1,12 @@
+[Unit]
+Description=LG V35 On-Screen Touch Keyboard (buffyboard)
+After=systemd-modules-load.service local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/buffyboard
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

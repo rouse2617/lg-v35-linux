@@ -1,0 +1,14 @@
+[Unit]
+Description=LG V35 Dual Camera Live Web Server (Hi-846 + IMX351)
+After=network.target local-fs.target systemd-modules-load.service
+Wants=network.target
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c "modprobe hi846 i2c-qcom-cci imx351 qcom-camss 2>/dev/null || true; sleep 1"
+ExecStart=/usr/local/bin/v35-dualcamd
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
